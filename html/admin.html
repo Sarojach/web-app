@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ADMINPAGE</title>
+    <link rel="stylesheet" href="../css/common.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/admin.css">
+</head>
+<body>
+    <!-- ナビゲーションバー -->
+    <nav class="navbar">
+        <div class="nav-brand"> ADMIN PAGE </div>
+        <div class="nav-user">
+            <span id="adminName">管理者</span>
+            <button onclick="logout()" class="btn-logout">log out</button>
+        </div>
+    </nav>
+
+    <!-- ダッシュボードコンテナ -->
+    <div class="dashboard-container">
+        <!-- サイドバーメニュー -->
+        <aside class="sidebar">
+            <ul class="menu">
+                <li class="menu-item active" data-tab="dashboard"> ダッシュボード</li>
+                <li class="menu-item" data-tab="students"> 学生管理</li>
+                <li class="menu-item" data-tab="teachers">教師管理</li>
+                <li class="menu-item" data-tab="users"> ユーザー管理</li>
+                <li class="menu-item" data-tab="timetable">時間割管理</li>
+                <li class="menu-item" data-tab="books"> 書籍管理</li>
+                <li class="menu-item" data-tab="attendance">出席管理</li>
+                <li class="menu-item" data-tab="reports">レポート</li>
+            </ul>
+        </aside>
+
+        <!-- メインコンテンツエリア -->
+        <main class="content">
+            <!-- ダッシュボードタブ -->
+            <div class="tab-content active" id="dashboard">
+                <h2>管理者ダッシュボード概要</h2>
+                <!-- 統計カード -->
+                <div class="stats-overview">
+                    <div class="stat-card blue">
+                        <h3>総学生数</h3>
+                        <p class="big-number" id="totalStudents">0</p>
+                    </div>
+                    <div class="stat-card green">
+                        <h3>総教師数</h3>
+                        <p class="big-number" id="totalTeachers">0</p>
+                    </div>
+                    <div class="stat-card orange">
+                        <h3>総書籍数</h3>
+                        <p class="big-number" id="totalBooks">0</p>
+                    </div>
+                    <div class="stat-card purple">
+                        <h3>平均出席率</h3>
+                        <p class="big-number" id="avgAttendance">0%</p>
+                    </div>
+                </div>
+                
+                <!-- 最近のアクティビティ -->
+                <div class="recent-activity">
+                    <h3>最近のアクティビティ</h3>
+                    <div id="activityLog" class="activity-list"></div>
+                </div>
+            </div>
+
+            <!-- 学生管理タブ -->
+            <div class="tab-content" id="students">
+                <h2>学生管理</h2>
+                <button onclick="openStudentModal()" class="btn-primary mb-20">+ 新規学生追加</button>
+                
+                <!-- 学生テーブル -->
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>学生ID</th>
+                                <th>名前</th>
+                                <th>メール</th>
+                                <th>クラス</th>
+                                <th>出席率</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentsTable"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 教師管理タブ -->
+            <div class="tab-content" id="teachers">
+                <h2>教師管理</h2>
+                <button onclick="openTeacherModal()" class="btn-primary mb-20">+ 新規教師追加</button>
+                
+                <!-- 教師テーブル -->
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>教師ID</th>
+                                <th>名前</th>
+                                <th>メール</th>
+                                <th>科目</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="teachersTable"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ユーザー管理タブ -->
+            <div class="tab-content" id="users">
+                <h2>ユーザー管理</h2>
+                <button onclick="openUserModal()" class="btn-primary mb-20">+ 新規ユーザー追加</button>
+                
+                <!-- ユーザーテーブル -->
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>ユーザー名</th>
+                                <th>メール</th>
+                                <th>役割</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTable"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 時間割管理タブ -->
+            <div class="tab-content" id="timetable">
+                <h2>時間割管理</h2>
+                <button onclick="openTimetableModal()" class="btn-primary mb-20">+ スケジュール追加</button>
+                
+                <!-- 時間割表示 -->
+                <div class="timetable-admin">
+                    <div class="timetable-header">
+                        <div>時間</div>
+                        <div>月曜日</div>
+                        <div>火曜日</div>
+                        <div>水曜日</div>
+                        <div>木曜日</div>
+                        <div>金曜日</div>
+                    </div>
+                    <div id="timetableGrid"></div>
+                </div>
+            </div>
+
+            <!-- 書籍管理タブ -->
+            <div class="tab-content" id="books">
+                <h2>図書館書籍管理</h2>
+                <button onclick="openBookModal()" class="btn-primary mb-20">+ 新規書籍追加</button>
+                
+                <!-- 書籍グリッド -->
+                <div class="cards-grid" id="adminBooksGrid"></div>
+            </div>
+
+            <!-- 出席管理タブ -->
+            <div class="tab-content" id="attendance">
+                <h2>出席管理</h2>
+                <!-- 出席フィルター -->
+                <div class="filter-section">
+                    <select id="adminFilterClass">
+                        <option value="">全クラス</option>
+                        <option value="CS101">CS101</option>
+                        <option value="CS102">CS102</option>
+                    </select>
+                    <input type="date" id="adminFilterDate">
+                    <button onclick="adminFilterAttendance()" class="btn-secondary">フィルター</button>
+                    <button onclick="exportAttendance()" class="btn-success">CSV出力</button>
+                </div>
+                
+                <!-- 出席テーブル -->
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>学生ID</th>
+                                <th>学生名</th>
+                                <th>クラス</th>
+                                <th>日付</th>
+                                <th>科目</th>
+                                <th>状態</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminAttendanceTable"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- レポートタブ -->
+            <div class="tab-content" id="reports">
+                <h2>レポートと分析</h2>
+                
+                <!-- レポートカード -->
+                <div class="reports-grid">
+                    <div class="report-card">
+                        <h3>クラス別出席率</h3>
+                        <div id="classAttendanceChart" class="chart-area"></div>
+                    </div>
+                    <div class="report-card">
+                        <h3>月別出席推移</h3>
+                        <div id="monthlyAttendanceChart" class="chart-area"></div>
+                    </div>
+                    <div class="report-card">
+                        <h3>学生出席ランキング</h3>
+                        <div id="studentRankingList" class="ranking-list"></div>
+                    </div>
+                    <div class="report-card">
+                        <h3>システム統計</h3>
+                        <div id="systemStats" class="stats-list"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 学生追加モーダル -->
+    <div id="studentModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="studentModalTitle">新規学生追加</h3>
+                <button onclick="closeStudentModal()" class="close-btn">&times;</button>
+            </div>
+            <form id="studentForm">
+                <div class="form-group">
+                    <label>学生ID</label>
+                    <input type="text" id="studentId" required placeholder="例: S2024001">
+                </div>
+                <div class="form-group">
+                    <label>名前</label>
+                    <input type="text" id="studentName" required>
+                </div>
+                <div class="form-group">
+                    <label>メールアドレス</label>
+                    <input type="email" id="studentEmail" required>
+                </div>
+                <div class="form-group">
+                    <label>クラス</label>
+                    <input type="text" id="studentClass" required placeholder="例: CS101">
+                </div>
+                <div class="form-group">
+                    <label>ユーザー名</label>
+                    <input type="text" id="studentUsername" required>
+                </div>
+                <div class="form-group">
+                    <label>パスワード</label>
+                    <input type="password" id="studentPassword" required>
+                </div>
+                <button type="submit" class="btn-primary">学生を追加</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 教師追加モーダル -->
+    <div id="teacherModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="teacherModalTitle">新規教師追加</h3>
+                <button onclick="closeTeacherModal()" class="close-btn">&times;</button>
+            </div>
+            <form id="teacherForm">
+                <div class="form-group">
+                    <label>教師ID</label>
+                    <input type="text" id="teacherId" required placeholder="例: T2024001">
+                </div>
+                <div class="form-group">
+                    <label>名前</label>
+                    <input type="text" id="teacherName" required>
+                </div>
+                <div class="form-group">
+                    <label>メールアドレス</label>
+                    <input type="email" id="teacherEmail" required>
+                </div>
+                <div class="form-group">
+                    <label>科目</label>
+                    <input type="text" id="teacherSubject" required>
+                </div>
+                <div class="form-group">
+                    <label>ユーザー名</label>
+                    <input type="text" id="teacherUsername" required>
+                </div>
+                <div class="form-group">
+                    <label>パスワード</label>
+                    <input type="password" id="teacherPassword" required>
+                </div>
+                <button type="submit" class="btn-primary">教師を追加</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ユーザー追加モーダル -->
+    <div id="userModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>新規ユーザー追加</h3>
+                <button onclick="closeUserModal()" class="close-btn">&times;</button>
+            </div>
+            <form id="userForm">
+                <div class="form-group">
+                    <label>ユーザー名</label>
+                    <input type="text" id="userName" required>
+                </div>
+                <div class="form-group">
+                    <label>メールアドレス</label>
+                    <input type="email" id="userEmail" required>
+                </div>
+                <div class="form-group">
+                    <label>役割</label>
+                    <select id="userRole" required>
+                        <option value="student">学生</option>
+                        <option value="teacher">教師</option>
+                        <option value="admin">管理者</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>パスワード</label>
+                    <input type="password" id="userPassword" required>
+                </div>
+                <button type="submit" class="btn-primary">ユーザーを追加</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 時間割追加モーダル -->
+    <div id="timetableModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>スケジュール追加</h3>
+                <button onclick="closeTimetableModal()" class="close-btn">&times;</button>
+            </div>
+            <form id="timetableForm">
+                <div class="form-group">
+                    <label>クラス</label>
+                    <input type="text" id="ttClass" required placeholder="例: CS101">
+                </div>
+                <div class="form-group">
+                    <label>曜日</label>
+                    <select id="ttDay" required>
+                        <option value="月">月曜日</option>
+                        <option value="火">火曜日</option>
+                        <option value="水">水曜日</option>
+                        <option value="木">木曜日</option>
+                        <option value="金">金曜日</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>時間</label>
+                    <input type="text" id="ttTime" required placeholder="例: 09:00-10:30">
+                </div>
+                <div class="form-group">
+                    <label>科目</label>
+                    <input type="text" id="ttSubject" required>
+                </div>
+                <div class="form-group">
+                    <label>教師</label>
+                    <input type="text" id="ttTeacher" required>
+                </div>
+                <div class="form-group">
+                    <label>教室</label>
+                    <input type="text" id="ttRoom" required>
+                </div>
+                <button type="submit" class="btn-primary">追加</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 書籍追加モーダル -->
+    <div id="bookModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="bookModalTitle">新規書籍追加</h3>
+                <button onclick="closeBookModal()" class="close-btn">&times;</button>
+            </div>
+            <form id="bookForm">
+                <div class="form-group">
+                    <label>書籍名</label>
+                    <input type="text" id="bookTitle" required>
+                </div>
+                <div class="form-group">
+                    <label>著者</label>
+                    <input type="text" id="bookAuthor" required>
+                </div>
+                <div class="form-group">
+                    <label>科目</label>
+                    <input type="text" id="bookSubject" required>
+                </div>
+                <div class="form-group">
+                    <label>ISBN</label>
+                    <input type="text" id="bookISBN" placeholder="任意">
+                </div>
+                <div class="form-group">
+                    <label>説明</label>
+                    <textarea id="bookDescription" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>書籍カバー画像</label>
+                    <input type="file" id="bookImage" accept="image/*" required>
+                </div>
+                <button type="submit" class="btn-primary">書籍を追加</button>
+            </form>
+        </div>
+    </div>
+
+
+<!-- フッター -->
+<footer class="site-footer">
+    <p>
+        © <span id="footerYear"></span> 学生管理システム |
+        <a href="https://www.tuis.ac.jp/" target="_blank">東京情報大学</a>
+        <p> Its a Model Page for Software Competition</p>
+    </p>
+</footer>
+
+    <!-- Firebase SDK (compat) -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+    <script src="../js/firebase-config.js"></script>
+    <script src="../js/firestore.js"></script>
+
+    <!-- JavaScriptファイル読み込み -->
+   <!-- <script src="../js/admin.js"></script> -->
+    <script src="../js/storage.js"></script>
+    <script src="../js/admin_with_storage.js"></script>
+</body>
+</html>

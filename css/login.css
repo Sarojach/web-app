@@ -1,0 +1,82 @@
+/* ログインページ専用スタイル */
+
+/* ログインコンテナ */
+.login-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+/* ログインカード */
+.login-card {
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    max-width: 450px;
+    width: 100%;
+    overflow: hidden;
+}
+
+/* ログインヘッダー */
+.login-header {
+    background: linear-gradient(135deg, #07e8e8 0%, #764ba2 100%);
+    color: white;
+    padding: 40px 30px;
+    text-align: center;
+}
+
+.login-header h1 {
+    font-size: 2em;
+    margin-bottom: 10px;
+}
+
+.login-header p {
+    opacity: 0.9;
+}
+
+/* ログインフォーム */
+.login-form {
+    padding: 40px 30px;
+}
+
+/* ログインボタン */
+.btn-login {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, #36e1e7 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.btn-login:hover {
+    transform: translateY(-2px);
+}
+
+/* デモアカウント情報 */
+.demo-info {
+    background: #f5f5f5;
+    padding: 20px 30px;
+    border-top: 1px solid #e0e0e0;
+}
+
+.demo-info h4 {
+    margin-bottom: 10px;
+    color: #333;
+}
+
+.demo-grid {
+    display: grid;
+    gap: 8px;
+}
+
+.demo-grid div {
+    font-size: 13px;
+    color: #666;
+}

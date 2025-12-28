@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学生ダッシュボード</title>
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/student.css">
+    <meta http-equiv="refresh" content="0; url=html/student.html">
+    <script>window.location.href = 'html/student.html';</script>
+</head>
+<body>
+    <!-- ナビゲーションバー -->
+    <nav class="navbar">
+        <div class="nav-brand">STUDENT PAGE</div>
+        <div class="nav-user">
+            <span id="studentName">学生名</span>
+            <button onclick="logout()" class="btn-logout">log out</button>
+        </div>
+    </nav>
+
+    <!-- ダッシュボードコンテナ -->
+    <div class="dashboard-container">
+        <!-- サイドバーメニュー -->
+        <aside class="sidebar">
+            <ul class="menu">
+                <li class="menu-item active" data-tab="profile"> プロフィール</li>
+                <li class="menu-item" data-tab="attendance"> 出席状況</li>
+                <li class="menu-item" data-tab="timetable"> 時間割</li>
+                <li class="menu-item" data-tab="notes">ノート</li>
+                <li class="menu-item" data-tab="books"> 書籍</li>
+                <li class="menu-item" data-tab="upload-notes">ノートアップロード</li>
+            </ul>
+        </aside>
+
+        <!-- メインコンテンツエリア -->
+        <main class="content">
+            <!-- プロフィールタブ -->
+            <div class="tab-content active" id="profile">
+                <h2>マイプロフィール</h2>
+                <div class="profile-card">
+                    <div class="profile-header">
+                        <div class="profile-avatar">👤</div>
+                        <div class="profile-info">
+                            <h3 id="profileName">田中太郎</h3>
+                            <p id="profileId">学生ID: <strong>S2024001</strong></p>
+                            <p id="profileEmail">tanaka@example.com</p>
+                            <p id="profileClass">クラス: CS101</p>
+                        </div>
+                    </div>
+                    <!-- プロフィール統計 -->
+                    <div class="profile-stats">
+                        <div class="stat-box">
+                            <h4>出席率</h4>
+                            <p class="stat-value" id="profileAttendance">85%</p>
+                        </div>
+                        <div class="stat-box">
+                            <h4>総授業数</h4>
+                            <p class="stat-value" id="profileClasses">45</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 出席タブ -->
+            <div class="tab-content" id="attendance">
+                <h2>出席記録</h2>
+                <!-- QRスキャンセクション -->
+                <div class="qr-scan-section">
+                    <h3>QRコードで出席登録</h3>
+                    <button onclick="openQRScanner()" class="btn-primary">QRコードをスキャン</button>
+                    <div id="qrScanArea" class="qr-scan-area hidden">
+                        <p>教師が提供するQRコードをスキャンしてください</p>
+                        <input type="text" id="qrCodeInput" placeholder="QRコード入力" class="qr-input">
+                        <button onclick="submitQRAttendance()" class="btn-secondary">出席を送信</button>
+                    </div>
+                </div>
+                
+                <!-- 出席統計概要 -->
+                <div class="stats-overview">
+                    <div class="stat-card present">
+                        <h3>出席</h3>
+                        <p class="big-number" id="presentCount">0</p>
+                    </div>
+                    <div class="stat-card absent">
+                        <h3>欠席</h3>
+                        <p class="big-number" id="absentCount">0</p>
+                    </div>
+                    <div class="stat-card percentage">
+                        <h3>出席率</h3>
+                        <p class="big-number" id="attendancePercentage">0%</p>
+                    </div>
+                </div>
+                <!-- 出席テーブル -->
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>日付</th>
+                                <th>科目</th>
+                                <th>状態</th>
+                            </tr>
+                        </thead>
+                        <tbody id="attendanceTable"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 時間割タブ -->
+            <div class="tab-content" id="timetable">
+                <h2>週間時間割</h2>
+                <div class="timetable-container" id="timetableView"></div>
+            </div>
+
+            <!-- ノートタブ -->
+            <div class="tab-content" id="notes">
+                <h2>学習ノート</h2>
+                <div class="cards-grid" id="notesGrid"></div>
+            </div>
+
+            <!-- 書籍タブ -->
+            <div class="tab-content" id="books">
+                <h2>図書館の書籍</h2>
+                <div class="cards-grid" id="booksGrid"></div>
+            </div>
+
+            <!-- ノートアップロードタブ -->
+            <div class="tab-content" id="upload-notes">
+                <h2>ノートをアップロード</h2>
+                <div class="upload-section">
+                    <!-- ノートアップロードフォーム -->
+                    <form id="studentNotesForm" class="upload-form">
+                        <div class="form-group">
+                            <label>科目</label>
+                            <input type="text" id="noteSubject" required placeholder="例: 数学">
+                        </div>
+                        <div class="form-group">
+                            <label>タイトル</label>
+                            <input type="text" id="noteTitle" required placeholder="例: 第5章のノート">
+                        </div>
+                        <div class="form-group">
+                            <label>説明</label>
+                            <textarea id="noteDescription" rows="3" placeholder="簡単な説明"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>ファイルアップロード (PDF)</label>
+                            <input type="file" id="noteFile" accept=".pdf" required>
+                        </div>
+                        <button type="submit" class="btn-primary">ノートをアップロード</button>
+                    </form>
+                    
+                    <!-- アップロード済みノート一覧 -->
+                    <div class="uploaded-notes">
+                        <h3>アップロード済みノート</h3>
+                        <div id="myNotesGrid" class="cards-grid"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+<!-- フッター -->
+<footer class="site-footer">
+    <p>
+        © <span id="footerYear"></span> 学生管理システム |
+        <a href="https://www.tuis.ac.jp/" target="_blank">東京情報大学</a>
+         <p> Its a Model Page for Software Competition</p>
+    </p>
+</footer>
+
+    <!-- JavaScriptファイル読み込み -->
+    <script src="js/storage.js"></script>
+    <script src="js/student.js"></script>
+</body>
+</html>

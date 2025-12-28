@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学生管理システム - ログイン</title>
+    <link rel="stylesheet" href="../css/common.css">
+    <link rel="stylesheet" href="../css/login.css">
+</head>
+<body>
+    <!-- ログインコンテナ -->
+    <div class="login-container">
+        <div class="login-card">
+            <!-- ログインヘッダー -->
+            <div class="login-header">
+                <h1> 学生管理システム</h1>
+                <p>ログインして続行してください</p>
+            </div>
+            
+            <!-- ログインフォーム -->
+            <form id="loginForm" class="login-form">
+                <!-- ユーザー名入力 -->
+                <div class="form-group">
+                    <label for="username">ユーザー名</label>
+                    <input type="text" id="username" name="username" required placeholder="ユーザー名を入力">
+                </div>
+                
+                <!-- パスワード入力 -->
+                <div class="form-group">
+                    <label for="password">パスワード</label>
+                    <input type="password" id="password" name="password" required placeholder="パスワードを入力">
+                </div>
+                
+                <!-- 役割選択 -->
+                <div class="form-group">
+                    <label for="role">ログイン区分</label>
+                    <select id="role" name="role" required>
+                        <option value="">役割を選択</option>
+                        <option value="student">学生</option>
+                        <option value="teacher">教師</option>
+                        <option value="admin">管理者</option>
+                    </select>
+                </div>
+                
+                <!-- ログインボタン -->
+                <button type="submit" class="btn-login">ログイン</button>
+            </form>
+            
+            <!-- デモアカウント情報 -->
+            <div class="demo-info">
+                <h4>デモアカウント:</h4>
+                <div class="demo-grid">
+                    <div><strong>管理者:</strong> admin / admin123</div>
+                    <div><strong>教師:</strong> teacher / teacher123</div>
+                    <div><strong>学生:</strong> student / student123</div>
+                </div>
+            </div>
+        </div>
+    </div>
+<!-- フッター -->
+<footer class="site-footer">
+    <p>
+        © <span id="footerYear"></span> 学生管理システム |
+        <a href="https://www.tuis.ac.jp/" target="_blank">東京情報大学</a>
+         <p> Its a Model Page for Software Competition</p>
+    </p>
+</footer>
+
+    <!-- Firebase SDK (compat) -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+    <script src="../js/firebase-config.js"></script>
+    <script src="../js/firestore.js"></script>
+
+    <!-- JavaScriptファイル読み込み -->
+    <script src="../js/storage.js"></script>
+    <script src="../js/script.js"></script>
+</body>
+</html>

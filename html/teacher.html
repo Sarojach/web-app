@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>教師ダッシュボード</title>
+    <link rel="stylesheet" href="../css/common.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/teacher.css">
+</head>
+<body>
+    <!-- ナビゲーションバー -->
+    <nav class="navbar">
+        <div class="nav-brand">TEACHER PAGE</div>
+        <div class="nav-user">
+            <span id="teacherName">教師名</span>
+            <button onclick="logout()" class="btn-logout">log out</button>
+        </div>
+    </nav>
+
+    <!-- ダッシュボードコンテナ -->
+    <div class="dashboard-container">
+        <!-- サイドバーメニュー -->
+        <aside class="sidebar">
+            <ul class="menu">
+                <li class="menu-item active" data-tab="qr-attendance"> QR出席</li>
+                <li class="menu-item" data-tab="mark-attendance"> 出席登録</li>
+                <li class="menu-item" data-tab="view-attendance"> 出席確認</li>
+                <li class="menu-item" data-tab="upload-notes">ノートアップロード</li>
+                <li class="menu-item" data-tab="announcements">お知らせ</li>
+                <li class="menu-item" data-tab="manage-books">書籍管理</li>
+            </ul>
+        </aside>
+
+        
+        <main class="content">
+            <!-- QR出席タブ -->
+            <div class="tab-content active" id="qr-attendance">
+                <h2>QRコード出席管理</h2>
+                <div class="qr-section">
+                    <div class="qr-generator">
+                        <h3>本日の授業用QRコード生成</h3>
+                        <!-- QRコード生成フォーム -->
+                        <form id="qrGenerateForm">
+                            <div class="form-group">
+                                <label>科目</label>
+                                <input type="text" id="qrSubject" required placeholder="例: 数学">
+                            </div>
+                            <div class="form-group">
+                                <label>日付</label>
+                                <input type="date" id="qrDate" required>
+                            </div>
+                            <div class="form-group">
+                                <label>有効時間（分）</label>
+                                <input type="number" id="qrDuration" value="10" min="1" max="60">
+                            </div>
+                            <button type="submit" class="btn-primary">QRコードを生成</button>
+                        </form>
+                        
+                        <!-- QRコード表示エリア -->
+                        <div id="qrDisplay" class="qr-display hidden">
+                            <h3>このQRコードをスキャンしてください</h3>
+                            <div id="qrCode" class="qr-code"></div>
+                            <p class="qr-info">学生はこれをスキャンして出席登録</p>
+                            <p class="qr-timer">残り時間: <span id="qrTimer">10:00</span></p>
+                            <div class="qr-stats">
+                                <p>スキャンした学生数: <strong id="scannedCount">0</strong></p>
+                                <div id="scannedStudentsList"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 出席マークタブ -->
+            <div class="tab-content" id="mark-attendance">
+                <h2>手動で出席登録</h2>
+                <!-- 手動出席フォーム -->
+                <form id="manualAttendanceForm">
+                    <div class="form-group">
+                        <label>日付</label>
+                        <input type="date" id="attDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>科目</label>
+                        <input type="text" id="attSubject" required>
+                    </div>
+                    <button type="button" onclick="loadStudentsForAttendance()" class="btn-secondary">学生を読み込む</button>
+                </form>
+                
+                <!-- 学生出席リスト -->
+                <div id="studentAttendanceList" class="attendance-list hidden">
+                    <h3>出席/欠席をマーク</h3>
+                    <div id="studentCheckList"></div>
+                    <button onclick="saveAttendance()" class="btn-primary">出席を保存</button>
+                </div>
+            </div>
+
+            <!-- 出席表示タブ -->
+            <div class="tab-content" id="view-attendance">
+                <h2>出席記録</h2>
+                <!-- フィルター -->
+                <div class="filter-section">
+                    <select id="filterClass">
+                        <option value="">全クラス</option>
+                        <option value="CS101">CS101</option>
+                        <option value="CS102">CS102</option>
+                    </select>
+                    <input type="date" id="filterDate">
+                    <button onclick="filterAttendance()" class="btn-secondary">フィルター</button>
+                </div>
+                <!-- 出席テーブル -->
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>学生名</th>
+                                <th>学生ID</th>
+                                <th>クラス</th>
+                                <th>日付</th>
+                                <th>科目</th>
+                                <th>状態</th>
+                            </tr>
+                        </thead>
+                        <tbody id="attendanceRecordsTable"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ノートアップロードタブ -->
+            <div class="tab-content" id="upload-notes">
+                <h2>学習ノートアップロード</h2>
+                <div class="upload-section">
+                    <!-- ノートアップロードフォーム -->
+                    <form id="teacherNotesForm" class="upload-form">
+                        <div class="form-group">
+                            <label>科目</label>
+                            <input type="text" id="notesSubject" required>
+                        </div>
+                        <div class="form-group">
+                            <label>タイトル</label>
+                            <input type="text" id="notesTitle" required>
+                        </div>
+                        <div class="form-group">
+                            <label>クラス</label>
+                            <input type="text" id="notesClass" required placeholder="例: CS101">
+                        </div>
+                        <div class="form-group">
+                            <label>説明</label>
+                            <textarea id="notesDescription" rows="3"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>ファイルアップロード (PDF)</label>
+                            <input type="file" id="notesFile" accept=".pdf" required>
+                        </div>
+                        <button type="submit" class="btn-primary">ノートをアップロード</button>
+                    </form>
+                    
+                    <!-- アップロード済みノート -->
+                    <div class="uploaded-items">
+                        <h3>アップロード済みノート</h3>
+                        <div id="uploadedNotes" class="items-list"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- お知らせタブ -->
+            <div class="tab-content" id="announcements">
+                <h2>お知らせ投稿</h2>
+                <!-- お知らせフォーム -->
+                <form id="announcementForm" class="upload-form">
+                    <div class="form-group">
+                        <label>タイトル</label>
+                        <input type="text" id="annTitle" required>
+                    </div>
+                    <div class="form-group">
+                        <label>メッセージ</label>
+                        <textarea id="annMessage" rows="5" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>対象</label>
+                        <select id="annTarget">
+                            <option value="all">全学生</option>
+                            <option value="CS101">CS101</option>
+                            <option value="CS102">CS102</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn-primary">お知らせを投稿</button>
+                </form>
+                
+                <!-- お知らせリスト -->
+                <div class="uploaded-items">
+                    <h3>投稿済みお知らせ</h3>
+                    <div id="announcementsList" class="items-list"></div>
+                </div>
+            </div>
+
+            <!-- 書籍管理タブ -->
+            <div class="tab-content" id="manage-books">
+                <h2>図書館書籍管理</h2>
+                <button onclick="openBookModal()" class="btn-primary mb-20">+ 新規書籍追加</button>
+                
+                <!-- 書籍グリッド -->
+                <div class="cards-grid" id="teacherBooksGrid"></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 書籍追加モーダル -->
+    <div id="bookModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>新規書籍追加</h3>
+                <button onclick="closeBookModal()" class="close-btn">&times;</button>
+            </div>
+            <form id="bookForm">
+                <div class="form-group">
+                    <label>書籍名</label>
+                    <input type="text" id="bookTitle" required>
+                </div>
+                <div class="form-group">
+                    <label>著者</label>
+                    <input type="text" id="bookAuthor" required>
+                </div>
+                <div class="form-group">
+                    <label>科目</label>
+                    <input type="text" id="bookSubject" required>
+                </div>
+                <div class="form-group">
+                    <label>説明</label>
+                    <textarea id="bookDescription" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>書籍カバー画像</label>
+                    <input type="file" id="bookImage" accept="image/*" required>
+                </div>
+                <button type="submit" class="btn-primary">書籍を追加</button>
+            </form>
+        </div>
+    </div>
+
+<!-- フッター -->
+<footer class="site-footer">
+    <p>
+        © <span id="footerYear"></span> 学生管理システム |
+        <a href="https://www.tuis.ac.jp/" target="_blank">東京情報大学</a>
+         <p> Its a Model Page for Software Competition</p>
+    </p>
+</footer>
+
+
+    <!-- Firebase SDK (compat) -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+    <script src="../js/firebase-config.js"></script>
+    <script src="../js/firestore.js"></script>
+
+    <!-- JavaScriptファイル読み込み -->
+    <script src="../js/storage.js"></script>
+    <script src="../js/teacher.js"></script>
+</body>
+</html>
